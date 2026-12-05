@@ -338,9 +338,21 @@ node app.js
 
 Middleware 和 Judger 在各自当前工作目录写入 `logi.txt`、`logw.txt`、`loge.txt`。前端在 `frontend/logs/` 写入 `access.log`、`security.log`、`runtime.log`，错误另记入 `error.log`。
 
-## 9. 附加工具
+## 9. 默认管理员账户
 
-### 9.1 `dbhelper_user.py`：查看和修改用户
+使用 Basic 包附带的初始 `cbcdb/` 数据时，默认管理员登录信息如下：
+
+| 项目 | 默认值 |
+|---|---|
+| 用户名 | `cbcroot` |
+| 密码 | `Y2026#m11^D28` |
+| 权限 | `superadmin`（超级管理员） |
+
+启动 Middleware 和前端后，通过网站登录页使用上述账户登录。
+
+## 10. 附加工具
+
+### 10.1 `dbhelper_user.py`：查看和修改用户
 
 - 依赖：Python 3 和可用的 Tk 图形界面库（Tkinter）。修改密码时还需要 `argon2-cffi`；若提示缺少 Argon2，可在 Python 环境中执行 `python3 -m pip install argon2-cffi`。
 - 启动：`python3 dbhelper_user.py --db /srv/cbcoj/data/cbcdb`。
@@ -348,7 +360,7 @@ Middleware 和 Judger 在各自当前工作目录写入 `logi.txt`、`logw.txt`�
 - 通过图形界面选择用户并编辑账户资料/权限。该工具不支持删除用户。
 - 修改前停止 Middleware；保存后会写入 `safe.cbcdb` 和 `individual.cbcdb`，并覆盖更新各自的 `.bak` 备份。修改完成后重新启动 Middleware。
 
-### 9.2 `dbhelper_record.py`：检查或查看评测索引
+### 10.2 `dbhelper_record.py`：检查或查看评测索引
 
 - 依赖：Python 3；图形界面需要 Tkinter。命令行 `--check` 不需要图形界面。
 - 检查索引：`python3 dbhelper_record.py --db /srv/cbcoj/data/cbcdb --check`。
@@ -356,7 +368,7 @@ Middleware 和 Judger 在各自当前工作目录写入 `logi.txt`、`logw.txt`�
 - 查看记录：`python3 dbhelper_record.py --db /srv/cbcoj/data/cbcdb`，打开图形界面查看摘要与索引。
 - 不传 `--db` 时，尝试读取工具同目录 `basic_setting.ini` 第 1 行。此工具用于查看和诊断，不用于修复索引。
 
-### 9.3 `dbhelper_sumup.cpp`：读取或重建计数器
+### 10.3 `dbhelper_sumup.cpp`：读取或重建计数器
 
 - 依赖：支持 C++20 的 `g++`；无需第三方库。
 - 编译：`g++ -std=c++20 -O2 -o dbhelper_sumup dbhelper_sumup.cpp`。
@@ -365,7 +377,7 @@ Middleware 和 Judger 在各自当前工作目录写入 `logi.txt`、`logw.txt`�
 - 从数据库文件重建并写入计数器：`./dbhelper_sumup --build`（或 `-b`）。重建时会备份原有的 `statics.cbcdb` 为 `statics.cbcdb.bak`。
 - 重建会修改 `statics.cbcdb`；执行前停止 Middleware 并备份整个数据目录。Windows 可用相同参数运行编译后的程序。
 
-### 9.4 `cbcoj_regfar.js`：注册验证轮询程序
+### 10.4 `cbcoj_regfar.js`：注册验证轮询程序
 
 - 依赖：Node.js，无额外 npm 包。
 - 在 `tools/` 创建 `cookie.txt`，UTF-8 文本，每行一个字段，严格按顺序填写：
@@ -382,12 +394,12 @@ Middleware更新服务端口
 - 使用默认配置文件启动：`node cbcoj_regfar.js`。指定其他文件：`node cbcoj_regfar.js /path/to/cookie.txt`。
 - 程序启动后持续运行，每 60 秒从 Middleware 获取待验证任务；有任务时访问洛谷并将检查结果回传 Middleware。运行状态及错误输出到终端。
 
-## 10. 部署检查
+## 11. 部署检查
 
 1. Middleware `basic_setting.ini` 第 1 行指向完整的 `cbcdb/` 目录。
 2. Judger `basic_setting.ini` 的各行数量与线程数一致；数据目录、编译器和 Middleware 更新服务地址正确。
 3. 前端 JSON 中的四个 Middleware 端口与 Middleware 配置相同；`host` 指向 Middleware 主机。
-4. Web 端口可启动；管理界面能读取题目和账户数据。
+4. Web 端口可启动；使用默认管理员账户登录后，管理界面显示 `superadmin` 权限并能读取题目和账户数据。
 5. 题目数据 ZIP 包含 `.set` 及其引用的全部 `.in` / `.out` 文件，上传后可由 Judger 评测。
 6. 注册验证功能需要同时配置 Middleware UID、`cookie.txt` 并运行 `cbcoj_regfar.js`；未部署该附加程序时无需启用该功能。
 

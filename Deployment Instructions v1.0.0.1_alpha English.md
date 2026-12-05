@@ -338,9 +338,21 @@ Without `CBCOJ_CONFIG`, the program reads `frontend/config.json`; if that file i
 
 Middleware and Judger write `logi.txt`, `logw.txt`, and `loge.txt` in their respective current working directories. The frontend writes `access.log`, `security.log`, and `runtime.log` under `frontend/logs/`, and writes errors to `error.log` as well.
 
-## 9. Optional utilities
+## 9. Default administrator account
 
-### 9.1 `dbhelper_user.py`: view and edit accounts
+When using the initial `cbcdb/` data included in the Basic archive, use these default administrator credentials:
+
+| Item | Default |
+|---|---|
+| Username | `cbcroot` |
+| Password | `Y2026#m11^D28` |
+| Permission | `superadmin` |
+
+After starting Middleware and the frontend, sign in through the website login page with this account.
+
+## 10. Optional utilities
+
+### 10.1 `dbhelper_user.py`: view and edit accounts
 
 - Requirements: Python 3 and a working Tk GUI library (Tkinter). Password changes also require `argon2-cffi`; if prompted that Argon2 is missing, install it with `python3 -m pip install argon2-cffi`.
 - Run: `python3 dbhelper_user.py --db /srv/cbcoj/data/cbcdb`.
@@ -348,7 +360,7 @@ Middleware and Judger write `logi.txt`, `logw.txt`, and `loge.txt` in their resp
 - Use the GUI to select a user and edit account details/permissions. The tool does not support deleting users.
 - Stop Middleware before editing. Saving updates `safe.cbcdb` and `individual.cbcdb`, replacing their respective `.bak` backups. Restart Middleware after editing.
 
-### 9.2 `dbhelper_record.py`: check or view record indexes
+### 10.2 `dbhelper_record.py`: check or view record indexes
 
 - Requirements: Python 3. Tkinter is needed for the GUI; the command-line `--check` mode does not require a GUI.
 - Check indexes: `python3 dbhelper_record.py --db /srv/cbcoj/data/cbcdb --check`.
@@ -356,7 +368,7 @@ Middleware and Judger write `logi.txt`, `logw.txt`, and `loge.txt` in their resp
 - Open the viewer: `python3 dbhelper_record.py --db /srv/cbcoj/data/cbcdb`.
 - Without `--db`, the tool tries to read line 1 of a `basic_setting.ini` beside the tool. It inspects and diagnoses indexes; it does not repair them.
 
-### 9.3 `dbhelper_sumup.cpp`: read or rebuild counters
+### 10.3 `dbhelper_sumup.cpp`: read or rebuild counters
 
 - Requirements: `g++` with C++20 support; no third-party libraries.
 - Compile: `g++ -std=c++20 -O2 -o dbhelper_sumup dbhelper_sumup.cpp`.
@@ -365,7 +377,7 @@ Middleware and Judger write `logi.txt`, `logw.txt`, and `loge.txt` in their resp
 - Rebuild and write counters from the database files: `./dbhelper_sumup --build` (or `-b`). If `statics.cbcdb` exists, the tool saves a backup as `statics.cbcdb.bak`.
 - Rebuilding modifies `statics.cbcdb`. Stop Middleware and back up the entire data directory first. On Windows, run the compiled executable with the same arguments.
 
-### 9.4 `cbcoj_regfar.js`: registration-verification poller
+### 10.4 `cbcoj_regfar.js`: registration-verification poller
 
 - Requirements: Node.js; no additional npm packages.
 - Create `cookie.txt` under `tools/`. Use UTF-8 text with one field per line, in this exact order:
@@ -382,12 +394,12 @@ Middleware update service port
 - Start with the default file: `node cbcoj_regfar.js`. Use another file with `node cbcoj_regfar.js /path/to/cookie.txt`.
 - The process keeps running and polls Middleware for verification tasks every 60 seconds. When tasks are available, it checks Luogu and sends the result back to Middleware. Status and error messages are printed to the terminal.
 
-## 10. Deployment checklist
+## 11. Deployment checklist
 
 1. Middleware `basic_setting.ini` line 1 points to the complete `cbcdb/` directory.
 2. The Judger `basic_setting.ini` has the correct number of lines for its thread count; the problem directory, compiler, and Middleware update address are correct.
 3. The four Middleware ports in the frontend JSON match the Middleware configuration, and `host` points to the Middleware host.
-4. The Web service starts, and the admin interface can read problem and account data.
+4. The Web service starts; signing in with the default administrator account shows `superadmin` permission, and the admin interface can read problem and account data.
 5. The problem-data ZIP contains `.set` and every referenced `.in`/`.out` file; the Judger can evaluate an uploaded problem.
 6. Registration verification requires the Middleware UID, `cookie.txt`, and a running `cbcoj_regfar.js`. If the optional utility is not deployed, leave this feature unused.
 
